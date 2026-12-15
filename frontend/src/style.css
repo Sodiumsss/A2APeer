@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes:
+    corporate --default,
+    business --prefersdark;
+}
+
+/* Rendered Markdown (task descriptions, messages). */
+.markdown {
+  @apply text-sm leading-relaxed break-words;
+}
+.markdown p {
+  @apply my-2;
+}
+.markdown h1 {
+  @apply text-xl font-semibold mt-4 mb-2;
+}
+.markdown h2 {
+  @apply text-lg font-semibold mt-4 mb-2;
+}
+.markdown h3 {
+  @apply text-base font-semibold mt-3 mb-1;
+}
+.markdown ul {
+  @apply list-disc pl-6 my-2;
+}
+.markdown ol {
+  @apply list-decimal pl-6 my-2;
+}
+.markdown a {
+  @apply link link-primary;
+}
+.markdown code {
+  @apply bg-base-200 rounded px-1 py-0.5 text-xs;
+}
+.markdown pre {
+  @apply bg-base-200 rounded-box p-3 overflow-x-auto my-2;
+}
+.markdown pre code {
+  @apply bg-transparent p-0;
+}
+.markdown blockquote {
+  @apply border-l-4 border-base-300 pl-3 opacity-80 my-2;
+}
+.markdown img,
+.markdown video {
+  @apply rounded-box max-h-96 my-2 border border-base-300;
+}
+.markdown table {
+  @apply table table-sm my-2;
+}
+.markdown > :first-child {
+  @apply mt-0;
+}
+.markdown > :last-child {
+  @apply mb-0;
+}
