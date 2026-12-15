@@ -13,6 +13,7 @@ dependencies = [
  "chrono",
  "dotenvy",
  "hex",
+ "mime",
  "rand",
  "schemars",
  "serde",

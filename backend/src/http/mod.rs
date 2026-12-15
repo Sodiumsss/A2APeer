@@ -1,7 +1,10 @@
 //! REST API used by the web dashboard. Handlers only translate HTTP <-> services.
 
 mod auth;
+mod files;
 mod meta;
+mod projects;
+mod tasks;
 mod tokens;
 mod users;
 
@@ -20,7 +23,10 @@ pub fn router(state: AppState) -> Router {
         .merge(meta::routes())
         .merge(auth::routes())
         .merge(users::routes())
-        .merge(tokens::routes());
+        .merge(tokens::routes())
+        .merge(projects::routes())
+        .merge(tasks::routes())
+        .merge(files::routes(state.config.max_upload_bytes));
 
     let mut app = Router::new().nest("/api", api);
 

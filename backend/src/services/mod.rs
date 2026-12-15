@@ -2,7 +2,10 @@
 //! and the MCP server cannot drift apart.
 
 pub mod access;
+pub mod attachments;
+pub mod projects;
 pub mod sql;
+pub mod tasks;
 pub mod tokens;
 pub mod users;
 
