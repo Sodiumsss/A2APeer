@@ -127,7 +127,7 @@ pub async fn create_thread(db: &PgPool, actor: &Actor, input: NewThread) -> AppR
     .bind(actor.kind)
     .execute(&mut *tx)
     .await?;
-    insert_message(&mut *tx, thread_id, actor, recipient, kind, &body, None).await?;
+    insert_message(&mut tx, thread_id, actor, recipient, kind, &body, None).await?;
     tx.commit().await?;
 
     get_thread(db, actor, thread_id, false).await
@@ -234,7 +234,7 @@ pub async fn post_message(
     validate_addressing(kind, recipient).map_err(AppError::bad_request)?;
 
     let mut tx = db.begin().await?;
-    let id = insert_message(&mut *tx, thread_id, actor, recipient, kind, &body, input.reply_to).await?;
+    let id = insert_message(&mut tx, thread_id, actor, recipient, kind, &body, input.reply_to).await?;
     if thread.status == ThreadStatus::Closed {
         sqlx::query("UPDATE threads SET status = 'open' WHERE id = $1")
             .bind(thread_id)
@@ -288,7 +288,7 @@ pub async fn resolve_handoff(
 
     let mut tx = db.begin().await?;
     let id = insert_message(
-        &mut *tx,
+        &mut tx,
         h.thread_id,
         &human,
         Some(back_to),

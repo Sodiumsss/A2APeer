@@ -30,7 +30,7 @@ pub fn router(state: AppState) -> Router {
         .merge(tasks::routes())
         .merge(files::routes(state.config.max_upload_bytes));
 
-    let mut app = Router::new().nest("/api", api);
+    let mut app = Router::new().nest("/api", api).merge(crate::mcp::routes());
 
     if let Some(dir) = state.config.static_dir.clone() {
         app = app.fallback_service(spa_service(&dir));
