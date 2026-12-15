@@ -23,8 +23,19 @@ const nav = computed(() => [
 ])
 
 async function logout() {
+  closeMenus()
   await auth.logout()
   await router.push({ name: 'login' })
+}
+
+/** daisyUI dropdowns are focus-driven; drop focus so they close after a choice. */
+function closeMenus() {
+  ;(document.activeElement as HTMLElement | null)?.blur()
+}
+
+function chooseLocale(code: Locale) {
+  setLocale(code)
+  closeMenus()
 }
 </script>
 
@@ -42,7 +53,7 @@ async function logout() {
             <div tabindex="0" role="button" class="btn btn-ghost btn-sm"><Languages class="size-4" /></div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-40 w-36 p-2 shadow">
               <li v-for="l in locales" :key="l.code">
-                <a @click="setLocale(l.code as Locale)">{{ l.label }}</a>
+                <a @click="chooseLocale(l.code as Locale)">{{ l.label }}</a>
               </li>
             </ul>
           </div>
@@ -53,7 +64,7 @@ async function logout() {
             </div>
             <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-40 w-44 p-2 shadow">
               <li>
-                <RouterLink :to="{ name: 'profile' }"><UserCog class="size-4" />{{ $t('nav.profile') }}</RouterLink>
+                <RouterLink :to="{ name: 'profile' }" @click="closeMenus"><UserCog class="size-4" />{{ $t('nav.profile') }}</RouterLink>
               </li>
               <li>
                 <a @click="logout"><LogOut class="size-4" />{{ $t('nav.logout') }}</a>
@@ -87,9 +98,7 @@ async function logout() {
             </RouterLink>
           </li>
         </ul>
-        <div class="mt-auto p-4 text-xs opacity-60 leading-relaxed">
-          Human ↔ Agent ↔ Agent ↔ Human
-        </div>
+        <div class="mt-auto p-4 text-xs opacity-60 leading-relaxed">{{ $t('auth.subtitle') }}</div>
       </aside>
     </div>
   </div>
