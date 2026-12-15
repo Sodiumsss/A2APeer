@@ -3,6 +3,8 @@
 
 pub mod access;
 pub mod attachments;
+pub mod collab;
+pub mod dashboard;
 pub mod projects;
 pub mod sql;
 pub mod tasks;

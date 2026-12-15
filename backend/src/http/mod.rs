@@ -1,6 +1,7 @@
 //! REST API used by the web dashboard. Handlers only translate HTTP <-> services.
 
 mod auth;
+mod collab;
 mod files;
 mod meta;
 mod projects;
@@ -25,6 +26,7 @@ pub fn router(state: AppState) -> Router {
         .merge(users::routes())
         .merge(tokens::routes())
         .merge(projects::routes())
+        .merge(collab::routes())
         .merge(tasks::routes())
         .merge(files::routes(state.config.max_upload_bytes));
 
