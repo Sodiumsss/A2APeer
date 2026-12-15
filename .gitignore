@@ -1,0 +1,20 @@
+# Rust
+/backend/target/
+**/*.rs.bk
+
+# Node / frontend
+node_modules/
+/frontend/dist/
+*.local
+
+# Env & runtime data
+.env
+/data/
+/backend/data/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.swp
