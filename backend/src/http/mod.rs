@@ -17,7 +17,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 
-use crate::AppState;
+use crate::{AppError, AppState};
 
 pub fn router(state: AppState) -> Router {
     let api = Router::new()
@@ -28,7 +28,8 @@ pub fn router(state: AppState) -> Router {
         .merge(projects::routes())
         .merge(collab::routes())
         .merge(tasks::routes())
-        .merge(files::routes(state.config.max_upload_bytes));
+        .merge(files::routes(state.config.max_upload_bytes))
+        .fallback(api_not_found);
 
     let mut app = Router::new().nest("/api", api).merge(crate::mcp::routes());
 
@@ -37,6 +38,11 @@ pub fn router(state: AppState) -> Router {
     }
 
     app.layer(TraceLayer::new_for_http()).with_state(state)
+}
+
+/// Unknown API paths must not fall through to the dashboard's `index.html`.
+async fn api_not_found() -> AppError {
+    AppError::not_found("no such API endpoint")
 }
 
 /// Serves the built dashboard; unknown paths fall back to `index.html` for client-side routing.

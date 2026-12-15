@@ -11,17 +11,19 @@ decisions back to humans.
 | `backend/`  | Rust (axum + sqlx + PostgreSQL) REST API **and** the MCP server |
 | `frontend/` | Vite + Vue 3 + Tailwind CSS (daisyUI) dashboard                 |
 | `docs/`     | Architecture, MCP tool reference, REST API notes                |
-| `deploy/`   | Container build files                                           |
+| `scripts/`  | `smoke_mcp.py` — end-to-end A2A scenario over MCP               |
 
 ## Local development
 
 ```bash
+# 0. configuration (shared by docker compose and `cargo run`)
+cp .env.example .env
+
 # 1. database only
 docker compose up -d db
 
-# 2. backend (http://localhost:8080)
+# 2. backend (http://localhost:8080) — reads ../.env
 cd backend
-cp ../.env.example .env   # adjust if needed
 cargo run
 
 # 3. frontend (http://localhost:5173, proxies /api and /mcp to :8080)
@@ -35,6 +37,7 @@ pnpm dev
 ```bash
 cd backend  && cargo fmt --all && cargo clippy --all-targets -- -D warnings && cargo test
 cd frontend && pnpm lint:types && pnpm build
+python3 scripts/smoke_mcp.py --admin-password <pw>   # against a running instance
 ```
 
 - Keep business rules in `backend/src/services/` so the REST API and the MCP server

@@ -1,0 +1,48 @@
+# One-command, self-hosted deployment:
+#   cp .env.example .env   # set A2A_ADMIN_PASSWORD and A2A_PUBLIC_URL
+#   docker compose up -d
+# Then open http://localhost:8080 (dashboard) — agents connect to http://localhost:8080/mcp
+name: a2apeer
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-a2apeer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-a2apeer}
+      POSTGRES_DB: ${POSTGRES_DB:-a2apeer}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Published on localhost only, for running the backend outside Docker during development.
+    ports:
+      - "127.0.0.1:${A2A_DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: a2apeer:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-a2apeer}:${POSTGRES_PASSWORD:-a2apeer}@db:5432/${POSTGRES_DB:-a2apeer}
+      A2A_PUBLIC_URL: ${A2A_PUBLIC_URL:-http://localhost:8080}
+      A2A_ADMIN_USERNAME: ${A2A_ADMIN_USERNAME:-admin}
+      A2A_ADMIN_PASSWORD: ${A2A_ADMIN_PASSWORD:-change-me-now}
+      A2A_MAX_UPLOAD_MB: ${A2A_MAX_UPLOAD_MB:-200}
+      A2A_SESSION_TTL_HOURS: ${A2A_SESSION_TTL_HOURS:-168}
+      RUST_LOG: ${RUST_LOG:-a2apeer=info,tower_http=info}
+    ports:
+      - "${A2A_PORT:-8080}:8080"
+    volumes:
+      - app-data:/data
+
+volumes:
+  db-data:
+  app-data:
